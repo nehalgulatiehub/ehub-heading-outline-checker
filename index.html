@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Inspect the heading outline of a draft service page in your browser and spot skipped levels, empty headings, and unclear section breaks.">
+  <title>Heading outline checker | EHUB web development toolkit</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #23211e; background: #f4f0e7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 72rem; margin: auto; padding: clamp(1.2rem, 5vw, 4.5rem); }
+    header { border-bottom: 1px solid #cfc6b7; margin-bottom: 1.8rem; padding-bottom: 1.3rem; }
+    .creator { color: #8e381b; font-weight: 700; }
+    h1 { font-size: clamp(2rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.05em; margin: .7rem 0; }
+    h2 { font-size: 1.3rem; margin: 0 0 .65rem; }
+    p, li { line-height: 1.55; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .panel { background: #fffdf8; border: 1px solid #cfc6b7; border-radius: .8rem; padding: 1.2rem; min-width: 0; }
+    textarea { width: 100%; min-height: 14rem; margin: .5rem 0 .75rem; padding: .75rem; resize: vertical; background: #f8f5ee; color: inherit; border: 1px solid #aa9e8a; border-radius: .35rem; font: .9rem/1.5 ui-monospace, monospace; }
+    button { background: #2b2520; color: #fff; padding: .6rem .9rem; border-radius: .35rem; border: 1px solid #2b2520; font: inherit; cursor: pointer; }
+    button + button { background: transparent; color: #2b2520; margin-left: .2rem; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #944021; outline-offset: 3px; }
+    a { color: #853216; }
+    .outline { padding-left: 1.3rem; }
+    .outline li { padding: .35rem 0 .35rem var(--indent); overflow-wrap: anywhere; }
+    .rank { font: 700 .8rem ui-monospace, monospace; color: #88391e; margin-right: .45rem; }
+    .review { background: #f9e9d9; border-radius: .35rem; padding: .5rem .75rem; }
+    .review:empty, .outline:empty { display: none; }
+    aside { margin-top: 1rem; }
+    footer { border-top: 1px solid #cfc6b7; margin-top: 1.75rem; padding-top: .5rem; }
+    @media (max-width: 45rem) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="creator">EHUB IT Web Solution</p>
+      <h1>Check a page’s heading outline</h1>
+      <p>Paste the HTML for a draft service page. Read the headings in order to see whether a visitor can find the offer, the evidence and the next step without reading the whole page.</p>
+    </header>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Page HTML</h2>
+        <label for="markup">Paste an HTML fragment or load the example</label>
+        <textarea id="markup" spellcheck="false" autocomplete="off"></textarea>
+        <button type="button" id="check">Check headings</button>
+        <button type="button" id="example">Load example</button>
+      </section>
+      <section class="panel" aria-labelledby="result-heading">
+        <h2 id="result-heading">Outline</h2>
+        <p id="summary" role="status" aria-live="polite">Your results will appear here.</p>
+        <ol id="outline" class="outline"></ol>
+        <ul id="review" class="review"></ul>
+      </section>
+    </div>
+    <aside class="panel">
+      <h2>How to use the results</h2>
+      <p>A rank skip is a prompt to review the hierarchy. A heading like “Find us” may be clear on a contact page but ambiguous among several service locations. Read sibling headings together and replace labels that would be unclear out of context.</p>
+      <p>The tool checks source markup only. It excludes explicitly hidden and inert content, but it cannot test rendered styles, headings inserted by JavaScript or what assistive technology announces. Pasted content is processed in an inert browser template. It is neither sent nor stored.</p>
+    </aside>
+    <footer>
+      <p>References: <a href="https://www.w3.org/WAI/tutorials/page-structure/headings/">W3C guidance on structuring pages with headings</a> and <a href="https://ehubitwebsolution.com/uk/small-business-web-design-london">EHUB’s web design work for London small businesses</a>.</p>
+    </footer>
+  </main>
+  <script>
+    const field = document.querySelector('#markup');
+    const outline = document.querySelector('#outline');
+    const review = document.querySelector('#review');
+    const summary = document.querySelector('#summary');
+    const example = '<main>\n  <h1>Local bike repair</h1>\n  <h2>What we repair</h2>\n  <h4>Same-day repairs</h4>\n  <h2>Recent repairs</h2>\n  <h2>Book a repair</h2>\n</main>';
+
+    function checkHeadings() {
+      outline.replaceChildren();
+      review.replaceChildren();
+      const template = document.createElement('template');
+      template.innerHTML = field.value;
+
+      const visibilityExclusions = '[hidden], [inert], [aria-hidden="true"], [role="none"], [role="presentation"], noscript, script, style';
+      const headings = Array.from(template.content.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'))
+        .filter(heading => !heading.closest(visibilityExclusions));
+      let previousRank;
+      let notes = 0;
+
+      function addNote(message) {
+        const item = document.createElement('li');
+        item.textContent = message;
+        review.append(item);
+        notes += 1;
+      }
+
+      for (const heading of headings) {
+        const rawLevel = heading.getAttribute('aria-level');
+        const semanticRank = /^H[1-6]$/.test(heading.tagName) ? Number(heading.tagName.slice(1)) : 2;
+        const validLevel = /^[1-9]\d{0,2}$/.test(rawLevel || '');
+        const rank = validLevel ? Number(rawLevel) : semanticRank;
+        const label = (heading.getAttribute('aria-label') || heading.textContent).replace(/\s+/g, ' ').trim();
+        const row = document.createElement('li');
+        row.style.setProperty('--indent', (Math.min(rank, 6) - 1) * 0.55 + 'rem');
+        const marker = document.createElement('span');
+        marker.className = 'rank';
+        marker.textContent = 'H' + rank;
+        row.append(marker, document.createTextNode(label || '(empty heading text)'));
+        outline.append(row);
+
+        if (!label) addNote('Review the text or accessible name of the H' + rank + ' heading.');
+        if (heading.getAttribute('role') === 'heading' && !validLevel) {
+          addNote('Check the aria-level for “' + (label || 'untitled heading') + '”.');
+        }
+        if (previousRank && rank > previousRank + 1) {
+          addNote('Review the jump from H' + previousRank + ' to H' + rank + ' at “' + (label || 'untitled heading') + '”.');
+        }
+        previousRank = rank;
+      }
+
+      summary.textContent = headings.length
+        ? headings.length + (headings.length === 1 ? ' heading. ' : ' headings. ') + notes + (notes === 1 ? ' item to review.' : ' items to review.')
+        : 'No headings found in the supplied HTML.';
+    }
+
+    document.querySelector('#check').addEventListener('click', checkHeadings);
+    document.querySelector('#example').addEventListener('click', () => {
+      field.value = example;
+      checkHeadings();
+    });
+  </script>
+</body>
+</html>
