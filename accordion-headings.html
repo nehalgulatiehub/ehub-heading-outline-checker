@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the headings in an FAQ accordion | EHUB</title>
+<meta name="description" content="A small test for FAQ heading order, keyboard control and collapsed content on service websites.">
+<style>
+:root { font: 1.05rem/1.65 system-ui, sans-serif; color: #202426; background: #f2f5f6; }
+body { margin: 0; } main { width: min(44rem, 100% - 2.5rem); margin: 3rem auto; }
+h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.05; letter-spacing: -.04em; }
+a { color: #00605a; } pre { overflow: auto; padding: 1rem; background: #fff; border-radius: .55rem; }
+details { background: #fff; border: 1px solid #b2c7c6; border-radius: .55rem; padding: .85rem 1rem; }
+summary { cursor: pointer; font-weight: 700; }
+:focus-visible { outline: 3px solid #057268; outline-offset: 3px; }
+</style>
+<main>
+  <p><a href="./">Heading outline checker</a> · EHUB IT Web Solution</p>
+  <h1>Check the headings in an FAQ accordion</h1>
+  <p>A heading checker can spot a jump from H2 to H4, but it cannot tell whether a visitor can open or understand the panel. Use three checks on the rendered page before handing an FAQ section to its editor.</p>
+  <h2>Check the section and the questions</h2>
+  <p>Find the heading for the FAQ section. On a typical service page it is an H2. With a custom button-based accordion, each question in that section can then be an H3 containing a button. Match the actual rank to the rest of the page. Choose font sizes using styles.</p>
+  <pre aria-label="Example of a custom accordion question"><code>&lt;h3&gt;
+  &lt;button aria-expanded="false" aria-controls="reschedule"&gt;
+    Can I reschedule an appointment?
+  &lt;/button&gt;
+&lt;/h3&gt;
+&lt;div id="reschedule" hidden&gt;
+  &lt;p&gt;Use the link in your confirmation.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+  <p>This sample shows the collapsed state. The working component must update <code>aria-expanded</code> and the panel’s visibility together when the button is activated. Match each button to a unique panel ID. See the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/accordion/">W3C accordion pattern</a> for the full keyboard and markup guidance.</p>
+  <h2>Try opening and closing without a mouse</h2>
+  <p>Tab to a question. Press Enter or Space and check that the answer appears. If the open panel has a link, verify Tab can reach it. Close the panel and check that the closed content drops out of keyboard navigation. Test more than one question so you can catch repeated panel IDs.</p>
+  <details>
+    <summary>Try the browser’s built-in disclosure control</summary>
+    <p>Focus the summary and press Enter or Space. This example uses native HTML <code>details</code>. It demonstrates the toggle, while the heading example above describes a custom control.</p>
+  </details>
+  <h2>Repeat after a content edit</h2>
+  <p>Ask the person who maintains the FAQ to add a question between two existing items. Recheck the heading outline and then test the new question next to its neighbours. Report the page URL, question text, keyboard action, and what became visible. Teams planning a new service site can add this test to the handover checklist for <a href="https://ehubitwebsolution.com/uk/small-business-web-design-london">EHUB’s small-business web design work in London</a>.</p>
+</main>
+</html>
