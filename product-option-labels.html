@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test product option labels and availability | EHUB</title>
+<meta name="description" content="Try a keyboard-friendly product option selector and run three prelaunch checks for labels, sold-out states and cart summaries.">
+<link rel="canonical" href="https://nehalgulatiehub.github.io/ehub-heading-outline-checker/product-option-labels.html">
+<style>body{margin:auto;padding:2rem 1.25rem;max-width:46rem;color:#172d2d;background:#f9f9f4;font:1rem/1.65 system-ui,sans-serif}a{color:#17544d}h1,h2{line-height:1.2}form{padding:1.25rem;border:1px solid #8a9d90;border-radius:.7rem;background:white}fieldset{border:0;padding:0;margin:0 0 1rem}legend{font-weight:700}label{margin-right:1rem;display:inline-block}button{margin-top:.75rem;padding:.55rem .8rem;color:white;background:#174c44;border:0;border-radius:.3rem;font:inherit}button:disabled{color:#243e37;background:#dbe4df}p[role=status]{min-height:1.7rem}footer{margin-top:2rem;border-top:1px solid #8a9d90}</style>
+</head><body><main>
+<p><a href="./">Heading outline checker</a></p>
+<h1>Test product option labels and availability</h1>
+<p>Use this browser-only example to test what a shopper can identify and change without relying on color. The sample selection never creates an order.</p>
+<form id="options"><fieldset><legend>Finish</legend>
+<label><input type="radio" name="finish" value="Cloud" checked> Cloud</label>
+<label><input type="radio" name="finish" value="Clay"> Clay</label></fieldset>
+<fieldset><legend>Size</legend>
+<label><input type="radio" name="size" value="Small" checked> Small</label>
+<label><input type="radio" name="size" value="Large"> Large</label></fieldset>
+<p id="availability" role="status">Cloud, Small. Available.</p>
+<button id="add" type="submit">Preview cart line</button>
+<p id="cart" role="status"></p></form>
+<h2>Three checks before publishing</h2>
+<ol><li><strong>Tab to the controls and choose an option with the arrow keys.</strong> A customer should be able to identify the group name and option without relying on a swatch alone.</li>
+<li><strong>Choose Clay and Large.</strong> The availability message should specify the combination that is unavailable. Change the size again to see the available message return.</li>
+<li><strong>Preview a cart line, change the finish and preview again.</strong> The cart text should describe the last submitted selection. A product-page edit must not silently rewrite a previously accepted item.</li></ol>
+<p>On a staging storefront, repeat the checks with your merchant’s real option names, stock data and cart behavior. This demo only checks the interface pattern. It does not connect to Shopify.</p>
+<h2>Implementation support</h2><p>For storefront testing and theme implementation, see <a href="https://ehubitwebsolution.com/uk/shopify-development">EHUB’s Shopify development services for UK businesses</a> or <a href="https://ehubitwebsolution.com/shopify-website-developers-in-delhi">EHUB’s Shopify team in Delhi</a>.</p>
+</main><footer><p>Created by EHUB IT Web Solution.</p></footer>
+<script>
+const form = document.querySelector('#options');
+const add = document.querySelector('#add');
+const availability = document.querySelector('#availability');
+const cart = document.querySelector('#cart');
+function selection() {
+  const selected = new FormData(form);
+  const finish = selected.get('finish');
+  const size = selected.get('size');
+  return { label: finish + ', ' + size, available: !(finish === 'Clay' && size === 'Large') };
+}
+form.addEventListener('change', () => {
+  const item = selection();
+  availability.textContent = item.label + (item.available ? '. Available.' : '. Sold out. Select a different finish or size.');
+  add.disabled = !item.available;
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const item = selection();
+  if (item.available) cart.textContent = 'Preview cart line: Sample mug — ' + item.label + '.';
+});
+</script></body></html>
